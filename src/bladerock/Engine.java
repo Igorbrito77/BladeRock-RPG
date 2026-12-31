@@ -66,8 +66,8 @@ public class Engine {
   
        
         Event eventoGanhei = new BlankEvent("YEAHHH! Cara, sua apresentação foi de arrasar. Os jurados disseram que "
-                + "foi a melhor apresentação da Rock Blader! Por fim, sua performance foi muito melhor que a banda "
-                + "adversária e a ROCK BLADER GANHOU A COMPETIÇÃO!! Agora as novas bandas de rock terão a sua como "
+                + "foi a melhor apresentação da Blade Rock! Por fim, sua performance foi muito melhor que a banda "
+                + "adversária e a BLADE ROCK GANHOU A COMPETIÇÃO!! Agora as novas bandas de rock terão a sua como "
                 + "inspiração e o cenário musical neste país finalmente tem esperança. PARABÉNS BROTHER!",
                 new ArrayList<Choice>(), TipoFase.WON); 
         
@@ -79,7 +79,7 @@ public class Engine {
         escolhasVoltando.add(escolhaVoltar);
   
        
-        Event eventoVoltando = new BlankEvent("Você e seus amigos correram muito e já estão nos bastidores. A Rock Blader"
+        Event eventoVoltando = new BlankEvent("Você e seus amigos correram muito e já estão nos bastidores. A Blade Rock"
                 + " se apresentará em um minuto. Apesar de todos os obstáculos, vocês continuaram firmes. Agora é hora do"
                 + " rock! Let's rock!!!!",
                 escolhasVoltando, TipoFase.NOTHING); 
@@ -390,7 +390,7 @@ public class Engine {
         escolhasUber.add(escolhaDistraiMotorista);
         
         Event eventoUber = new BlankEvent("A viagem corria muito bem, o motorista parecia um cara legal. Mas de repente "
-                + "começa a tocar uma música da banda OS CALOTES, eliminada pela Rock Blader nas quartas de finais. O "
+                + "começa a tocar uma música da banda OS CALOTES, eliminada pela Blade Rock nas quartas de finais. O "
                 + "motorista mal intencionado se assumiu como um grande fã desta banda e disse que se vingará por você ter "
                 + "eliminado sua banda número 1. "
                 + "Ele está indo por um trajeto totalmente diferente da Music Show Time. O que fazer agora?", escolhasUber, TipoFase.NOTHING);
@@ -491,13 +491,13 @@ public class Engine {
         escolhasComeco.add(escolhaComeco1);
         escolhasComeco.add(escolhaComeco2);
             
-        Event eventoComeco = new BlankEvent("Você está num ensaio da Rock Blader, a final do show será amanhã."
+        Event eventoComeco = new BlankEvent("Você está num ensaio da Blade Rock, a final do show será amanhã."
                 + " Vocês têm que decidir qual será a música que vocês tocarão na grande final. Qual música é a "
                 + "melhor opção?"
                 , escolhasComeco, TipoFase.NOTHING);
         
         
-        Book livro = new Book("Rock Blade", eventoComeco, player);
+        Book livro = new Book("Blade Rock", eventoComeco, player);
 
         return livro;
     }

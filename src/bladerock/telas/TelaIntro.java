@@ -33,7 +33,7 @@ public class TelaIntro extends JPanel{
         
         intro.setLayout(null);
         
-        this.titulo = new JLabel("ROCK BLADER");
+        this.titulo = new JLabel("BLADE ROCK");
         intro.add(titulo);
         this.titulo.setBounds(100, -100, 500, 300);
         this.titulo.setForeground(Color.blue);
