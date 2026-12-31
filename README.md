@@ -26,24 +26,20 @@ Você precisa do [Java (JDK)](https://adoptium.net) 8 ou mais recente. Na pasta 
 git clone https://github.com/Igorbrito77/BladeRock-RPG.git
 cd BladeRock-RPG
 javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -cp out:recursos bladerock.Engine
+java -cp "out:recursos:lib/*" bladerock.Engine
 ```
 
 ### Músicas
 
-O jogo funciona sem som. As músicas não estão no repositório, porque os arquivos são grandes e têm direitos autorais. Para ouvi-las, coloque os seus arquivos na pasta `musicas/`, com estes nomes:
+O jogo funciona sem som. As músicas originais não estão no repositório, porque têm direitos autorais. Para ouvi-las, coloque os seus arquivos na pasta `musicas/`, em MP3 ou WAV, com estes nomes:
 
 | Arquivo | Música escolhida no ensaio |
 |---|---|
-| `jimi2.wav` | Purple Haze |
-| `everlong.wav` | Everlong |
-| `byTheWay2.wav` | By the Way |
+| `jimi2.mp3` | Purple Haze |
+| `everlong.mp3` | Everlong |
+| `byTheWay2.mp3` | By the Way |
 
-O formato precisa ser WAV de 16 bits. Com o [ffmpeg](https://ffmpeg.org), dá para converter um MP3:
-
-```bash
-ffmpeg -i musica.mp3 -c:a pcm_s16le musicas/everlong.wav
-```
+Essa pasta fica só no seu computador. Músicas de licença livre podem ir em `recursos/musicas/`, com os mesmos nomes, e fazem parte do repositório. Se houver arquivo nas duas, toca o de `musicas/`.
 
 ## Como o código funciona
 
@@ -55,8 +51,8 @@ A história é uma rede de 38 cenas ligadas por escolhas, montada em `Engine.jav
 | `personagens/` | `Character` cuida de vida, ataque e batalha. `Player` e `Enemy` herdam dela |
 | `itens/` | Os itens que o jogador encontra |
 | `telas/` | A janela do jogo, a abertura e os botões |
-| `audio/` | A música de fundo |
+| `audio/` | A música de fundo, tocada em segundo plano para não travar a tela |
 
-As imagens ficam em `recursos/imagens/`.
+As imagens ficam em `recursos/imagens/`. O Java não lê MP3 sozinho, então as bibliotecas que fazem isso estão em [`lib/`](lib/LEIAME.md).
 
 O projeto exercita herança, classes abstratas, polimorfismo, enums e eventos de interface.

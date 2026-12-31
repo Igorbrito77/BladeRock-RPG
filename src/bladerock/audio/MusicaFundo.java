@@ -1,44 +1,60 @@
 package bladerock.audio;
 
 import java.io.File;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
+import java.net.MalformedURLException;
+import java.net.URL;
 
 public class MusicaFundo {
 
-    private static final String PASTA = "musicas";
+    private static final String[] FORMATOS = {".mp3", ".wav"};
 
-    private Clip clip;
+    private Reproducao atual;
 
-    // As músicas são opcionais: sem o arquivo na pasta, o jogo segue sem som.
-    public void music(String endereco, boolean ligado) {
+    // O nome vem sem o formato. As músicas são opcionais: sem o arquivo, o jogo segue sem som.
+    public void music(String nome, boolean ligado) {
 
-        para();
+        if(atual != null) {
+            atual.para();
+            atual = null;
+        }
 
-        File arquivo = new File(PASTA, endereco);
+        if(!ligado)
+            return;
 
-        if(ligado && arquivo.exists())
-            toca(arquivo);
-    }
+        URL arquivo = procura(nome);
 
-    private void toca(File arquivo) {
-
-        try(AudioInputStream audio = AudioSystem.getAudioInputStream(arquivo)) {
-            clip = AudioSystem.getClip();
-            clip.open(audio);
-            clip.start();
-        } catch(Exception error) {
-            System.out.println("Não foi possível tocar " + arquivo + ": " + error.getMessage());
-            clip = null;
+        if(arquivo != null) {
+            atual = new Reproducao(arquivo);
+            atual.start();
         }
     }
 
-    private void para() {
+    // As músicas de quem joga, em musicas/, têm prioridade sobre as que vêm com o jogo, em recursos/musicas/.
+    private URL procura(String nome) {
 
-        if(clip != null) {
-            clip.close();
-            clip = null;
+        for(String formato : FORMATOS) {
+            File arquivo = new File("musicas", nome + formato);
+
+            if(arquivo.exists())
+                return endereco(arquivo);
+        }
+
+        for(String formato : FORMATOS) {
+            URL arquivo = getClass().getResource("/musicas/" + nome + formato);
+
+            if(arquivo != null)
+                return arquivo;
+        }
+
+        return null;
+    }
+
+    private URL endereco(File arquivo) {
+
+        try {
+            return arquivo.toURI().toURL();
+        } catch(MalformedURLException error) {
+            return null;
         }
     }
 

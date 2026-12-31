@@ -472,9 +472,9 @@ public class Engine {
         
         
         ArrayList escolhasIniciais = new ArrayList<Choice>();
-        Choice musicaPurple = new MusicChoice("Sair de casa e ir para o local do concerto", eventoRua, "jimi2.wav");
-        Choice musicaEverlong = new MusicChoice("Ficar em casa e descansar um pouco", eventoCasa, "everlong.wav");
-        Choice musicaEnter = new MusicChoice("Virar funkeiro", eventoFinalFunk, "byTheWay2.wav");
+        Choice musicaPurple = new MusicChoice("Sair de casa e ir para o local do concerto", eventoRua, "jimi2");
+        Choice musicaEverlong = new MusicChoice("Ficar em casa e descansar um pouco", eventoCasa, "everlong");
+        Choice musicaEnter = new MusicChoice("Virar funkeiro", eventoFinalFunk, "byTheWay2");
         escolhasIniciais.add(musicaPurple);
         escolhasIniciais.add(musicaEverlong);
         escolhasIniciais.add(musicaEnter);
