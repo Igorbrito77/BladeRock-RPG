@@ -1,0 +1,134 @@
+# Gera o JAR e os executáveis de Linux, Windows e macOS.
+#
+# Ao enviar uma tag de versão, como v1.0, também publica tudo nos Releases:
+#   git tag v1.0 && git push origin v1.0
+#
+# Para só testar, sem publicar: aba Actions > Executáveis > Run workflow.
+name: Executáveis
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jar:
+    name: JAR
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - run: ./gerar-jar.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BladeRock-JAR
+          path: BladeRock.jar
+          if-no-files-found: error
+
+  executavel:
+    name: ${{ matrix.sistema }}
+    needs: jar
+    # O jpackage só gera o executável do sistema em que está rodando.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sistema: Linux
+            maquina: ubuntu-24.04
+          - sistema: Windows
+            maquina: windows-latest
+          - sistema: macOS
+            maquina: macos-latest
+    runs-on: ${{ matrix.maquina }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: BladeRock-JAR
+          path: entrada
+
+      - name: Instalar o fakeroot
+        if: matrix.sistema == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fakeroot
+
+      - name: Gerar o executável
+        env:
+          SISTEMA: ${{ matrix.sistema }}
+        run: |
+          # A tag v1.2 vira a versão 1.2. Sem uma tag nesse formato, usa 1.0.
+          versao="${GITHUB_REF_NAME#v}"
+          [[ "$versao" =~ ^[1-9][0-9]*(\.[0-9]+){0,2}$ ]] || versao=1.0
+
+          opcoes=(
+            --name BladeRock
+            --app-version "$versao"
+            --description "RPG de escolhas sobre uma banda de rock"
+            --input entrada
+            --main-jar BladeRock.jar
+            --main-class bladerock.Engine
+            --add-modules java.base,java.desktop
+            --dest saida
+          )
+
+          mkdir -p pronto
+
+          case "$SISTEMA" in
+            Linux)
+              jpackage "${opcoes[@]}" --type deb --icon icones/BladeRock.png \
+                --linux-shortcut --linux-menu-group Game --linux-app-category games
+              mv saida/*.deb pronto/BladeRock-Linux.deb
+              ;;
+            Windows)
+              jpackage "${opcoes[@]}" --type app-image --icon icones/BladeRock.ico
+              jar cfM pronto/BladeRock-Windows.zip -C saida BladeRock
+              ;;
+            macOS)
+              jpackage "${opcoes[@]}" --type app-image --icon icones/BladeRock.icns
+              ditto -c -k --keepParent saida/BladeRock.app pronto/BladeRock-macOS.zip
+              ;;
+          esac
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BladeRock-${{ matrix.sistema }}
+          path: pronto/*
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar nos Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [jar, executavel]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: arquivos
+          merge-multiple: true
+
+      - name: Criar o release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" arquivos/* \
+            --title "BladeRock RPG $GITHUB_REF_NAME" --generate-notes --verify-tag
